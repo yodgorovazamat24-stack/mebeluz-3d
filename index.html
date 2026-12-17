@@ -117,7 +117,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .tabs,.view.big~.side .tabs{top:0}
  #bigBtn{display:none}
 }
-@media(max-width:600px){table{font-size:13px}.brand small{display:none}.hb .t{display:none}}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sets button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:13px;line-height:1.3}
+.sets button span{font-weight:800;color:var(--pine2);font-size:14px}
+.sets button.on{border-color:var(--pine2);background:var(--soft);outline:2px solid var(--pine2)}
+.tark{margin:0 0 12px;padding-left:18px;font-size:14px}
+.lnk{display:inline-flex;align-items:center;text-decoration:none;color:inherit}.lnk.pr{color:#fff}
+@media(max-width:600px){.tb.r{top:48px}table{font-size:13px}.brand small{display:none}.hb .t{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -174,11 +180,12 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1800)};
 
 /* ---------- ma'lumotlar ---------- */
-const COLORS=[['oq','Oq',0xf1f0ea],['kul','Och kulrang',0xc6c6c0],['antr','Antratsit',0x45484b],['bej','Bej',0xe0cfb1],['sonoma','Eman sonoma',0xc8a072],['yongoq','Yong\'oq',0x8a5a3b],['venge','Venge',0x4a3226],['qora','Qora',0x222222],['zaytun','Zaytun',0x737c58],['moviy','Moviy',0x3f5f7a]];
+const COLORS=[['oq','Oq',0xf1f0ea],['kul','Och kulrang',0xc6c6c0],['antr','Antratsit',0x45484b],['bej','Bej',0xe0cfb1],['sonoma','Eman sonoma',0xc8a072],['yongoq','Yong\'oq',0x8a5a3b],['venge','Venge',0x4a3226],['qora','Qora',0x222222],['zaytun','Zaytun',0x737c58],['moviy','Moviy',0x3f5f7a],['mentol','Mentol',0xa9cfc4]];
 const WOOD=new Set(['sonoma','yongoq','venge']);
 const TOPS=[['tosh','Kulrang tosh',0x77756f],['mramor','Oq mramor',0xecebe6],['qtosh','Qora tosh',0x2b2b2b],['yogoch','Yog\'och',0xb08354]];
 const col=(k,list=COLORS)=>(list.find(c=>c[0]===k)||list[0]);
 const TYPES={
+ toplam:['Tayyor to\'plamlar','<path d="M4 34V16h16v18M4 25h16M12 16v18M23 34V20h14v14M23 27h14M25 27v-3h10v3"/>'],
  oshxona:['Oshxona garnituri','<path d="M4 20h32v14H4zM4 6h32v8H4zM14 20v14M26 20v14M14 6v8M26 6v8"/><circle cx="20" cy="18" r="1"/>'],
  shkaf:['Kiyim shkafi','<path d="M6 4h28v32H6zM6 10h28M15.3 10v26M24.6 10v26"/>'],
  komod:['Komod / tumba','<path d="M5 10h30v24H5zM5 16h30M5 22h30M5 28h30M18 13h4M18 19h4M18 25h4M18 31h4"/>'],
@@ -190,10 +197,31 @@ const TYPES={
  erkin:['Erkin detallar','<path d="M6 30l14-8 14 8-14 8zM6 30V12l14-8 14 8v18M20 22V4"/>']
 };
 const DEF_SET={sheetL:2750,sheetW:1830,hdfL:2800,hdfW:2070,kerf:4,trim:10,grain:true,cur:'so\'m',
- pr:{ldsp:480000,front:560000,hdf:160000,eThin:2500,eThick:6000,top:420000,cut:45000,eWork:3000,hinge:15000,slide:70000,handle:25000,leg:8000,rod:35000,kupe:450000,pin:500,conf:400,labor:30}};
-const S=Object.assign({},DEF_SET,LS.get('mebeluz.v1.set',{}));S.pr=Object.assign({},DEF_SET.pr,S.pr||{});
+ pr:{ldsp:350000,front:520000,hdf:141000,eThin:2500,eThick:6000,top:420000,cut:45000,eWork:3000,hinge:10000,slide:25000,handle:13000,mir:200000,led:150000,mat:980000,puf:100000,leg:8000,rod:35000,kupe:450000,pin:500,conf:400,labor:30}};
+const S=Object.assign({},DEF_SET,LS.get('mebeluz.v2.set',{}));S.pr=Object.assign({},DEF_SET.pr,S.pr||{});
 
+/* Narxlar @qoqon_mebellari postlaridan (2026-12-17 da tekshirilgan). Narxni yangilash uchun faqat narx: qiymatini o'zgartiring.
+   narx:null = postda narx yozilmagan. aniq:1 = o'lchamlar postda/katalogda yozilgan. */
+const mkS=(o)=>Object.assign({kind:'yotoq',bed:{on:true,W:1700,L:2200,H:1100,led:false},tum:{on:true,n:2,w:450},shk:{on:true,W:2000,H:2200,D:580,n:4,mir:2,kupe:false},tr:{on:true,W:1200,led:false,puf:false},mat:false},o);
+const SETS={
+ krem:{nom:'Krem va yog\'och',narx:5800000,sana:'16.12.2026',m:{body:'bej',front:'sonoma'},s:{}},
+ prem:{nom:'Premium, chiroqli karavot',narx:7000000,sana:'19.04.2026',m:{body:'kul',front:'oq'},s:{bed:{on:true,W:1700,L:2200,H:1200,led:true}}},
+ matras:{nom:'Matras bilan to\'plam',narx:7000000,sana:'21.03.2026',m:{body:'oq',front:'kul'},s:{mat:true}},
+ led:{nom:'4 eshikli, LED tryumo',narx:7500000,sana:'14.12.2026',m:{body:'oq',front:'bej'},s:{tr:{on:true,W:1200,led:true,puf:true}}},
+ dangara:{nom:'Dang\'ara',narx:7500000,sana:'22.11.2026',m:{body:'kul',front:'kul'},s:{}},
+ panda:{nom:'Panda, krem-oltin',narx:8000000,sana:'15.12.2026',m:{body:'bej',front:'oq'},oltin:1,s:{tr:{on:true,W:1200,led:false,puf:true}}},
+ mentol:{nom:'Mentol va kulrang, LED',narx:8500000,sana:'23.03.2026',m:{body:'kul',front:'mentol'},oltin:1,s:{bed:{on:true,W:1700,L:2200,H:1200,led:true},shk:{on:true,W:2400,H:2200,D:580,n:4,mir:2,kupe:false},tr:{on:true,W:1400,led:true,puf:false}}},
+ zamon:{nom:'Zamonaviy, podsvetkali',narx:9000000,sana:'27.11.2026',aniq:1,m:{body:'oq',front:'oq'},s:{shk:{on:true,W:2600,H:2200,D:580,n:6,mir:2,kupe:false},tr:{on:true,W:1600,led:true,puf:true}}},
+ aksiya:{nom:'Aksiya: MDF shkaf, matras',narx:9500000,sana:'03.12.2026',aniq:1,m:{body:'oq',front:'kul'},qora:1,s:{bed:{on:true,W:1800,L:2200,H:1100,led:false},shk:{on:true,W:2700,H:2200,D:580,n:6,mir:2,kupe:false},tr:{on:true,W:1200,led:true,puf:false},mat:true}},
+ bagdod:{nom:'Bag\'dod, katta to\'plam',narx:12000000,sana:'24.11.2026',m:{body:'bej',front:'bej'},s:{bed:{on:true,W:1800,L:2200,H:1250,led:false},shk:{on:true,W:3000,H:2300,D:600,n:6,mir:2,kupe:false},tr:{on:true,W:1600,led:false,puf:true}}},
+ kupe:{nom:'Karavot, kupe, trimo',narx:null,sana:'09.12.2026',m:{body:'kul',front:'kul'},s:{shk:{on:true,W:2600,H:2300,D:620,n:3,mir:1,kupe:true},tr:{on:true,W:1200,led:false,puf:true}}},
+ penal:{nom:'Penal komod va sandiq',narx:null,sana:'19.11.2026',m:{body:'oq',front:'oq'},oltin:1,s:{kind:'penal',pn:{W:1200,H:850,D:420,pW:520,pH:2000,sW:800}}},
+ ugolok:{nom:'Ugolok (burchak divan)',narx:null,sana:'16.12.2026',m:{body:'kul',front:'kul'},s:{kind:'ugolok',ug:{W:2600,L:1800,D:900,H:850,cs:'L'}}}
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function setDefaults(id){const q=SETS[id];return {m:Object.assign({t:16,tf:16,back:'hdf',top:'tosh'},q.m),s:Object.assign({id},clone(mkS(q.s)))}}
 function defaults(type){
+ if(type==='toplam')return setDefaults('led');
  const d={m:{body:'oq',front:'sonoma',t:16,tf:16,back:'hdf',top:'tosh'}};
  if(type==='oshxona')d.k={shape:'I',cs:'L',L2:1800,cw:1000,L:3000,Hr:2600,lowH:850,legs:100,topT:38,topD:600,lowD:560,kafel:600,upOn:true,upH:720,upD:320,maxW:600,hood:true,
   pl:{on:true,type:'duxovka',w:600,pos:1250},mo:{on:true,w:800,pos:0,wall:'A'},fr:{on:true,side:'R',w:650,h:1850,top:true,td:600},pen:{on:false,side:'L',w:600},mt:{}};
@@ -215,7 +243,7 @@ function newProject(type){return Object.assign({id:'p'+Date.now().toString(36)+M
 
 let PS=LS.get('mebeluz.v1.projects',[]);
 let P=PS.find(p=>p.id===LS.get('mebeluz.v1.cur',''))||PS[0];
-if(!P){P=newProject('oshxona');PS.unshift(P)}
+if(!P){P=newProject('toplam');PS.unshift(P)}
 const save=()=>{P.upd=Date.now();LS.set('mebeluz.v1.projects',PS);LS.set('mebeluz.v1.cur',P.id)};
 
 /* ---------- model generatori ---------- */
@@ -226,7 +254,7 @@ const hz=(n,m,x,y,z,len,dep,t,e)=>mk({n,m,x,y,z,sx:len,sy:t,sz:dep,L:len,W:dep,t
 const vt=(n,m,x,y,z,h,dep,t,e)=>mk({n,m,x,y,z,sx:t,sy:h,sz:dep,L:h,W:dep,t,e});
 const fr=(n,m,x,y,z,w,h,t,e)=>mk({n,m,x,y,z,sx:w,sy:h,sz:t,L:h,W:w,t,e});
 const vis=(n,x,y,z,sx,sy,sz,c,o)=>G.vis.push(Object.assign({n,x,y,z,sx,sy,sz,c},o||{}));
-const METAL=0xb9bdc2;
+const METAL=0xb9bdc2,OLTIN=0xc9a24d,OYNA=0xbfd3da;
 
 function legs(x,y,z,W,D,h,n){
  if(h<=0)return;const xs=n>4?[x+50,x+W/2,x+W-50]:[x+50,x+W-50];
@@ -429,6 +457,88 @@ function genBox(p){const q=p.p;const el=+q.el||0;
  if(p.type==='osma')vis('Devor',-400,0,-20,+q.W+800,Math.max(2400,el+ +q.H+300),20,0xeceae4,{room:1});
  vis('Pol',-500,-10,-400,+q.W+1000,10,+q.D+1400,0xcbbfae,{room:1,tex:'floor'});
 }
+function oynalar(i0,nm,dark){
+ const ds=G.parts.slice(i0).filter(q=>q.n==='Eshik (fasad)').sort((a,b)=>a.x-b.x);
+ const s=Math.max(0,Math.floor((ds.length-nm)/2));
+ ds.slice(s,s+nm).forEach(q=>{const w=q.sx-90,hh=q.sy-160;if(w<60||hh<100)return;vis('Oyna',q.x+45,q.y+80,q.z+q.sz,w,hh,4,dark?0x3a3f44:OYNA,{front:1,metal:1});G.hw.mir+=w*hh/1e6});
+}
+function burish(i0,v0,dx,dz){const tr=q=>{const{x,z,sx,sz}=q;q.x=z+dx;q.z=x+dz;q.sx=sz;q.sz=sx;if(q.shape==='cylx')q.shape='cylz'};G.parts.slice(i0).forEach(tr);G.vis.slice(v0).forEach(tr)}
+function genSet(p){
+ const s=p.s,t=G.t,tf=G.tf,df=SETS[s.id]||{};
+ if(s.kind==='penal')genPenal(p);else if(s.kind==='ugolok')genUgolok(p);else{
+ const b=s.bed,sh=s.shk,tu=s.tum,r=s.tr;let x=0,zmax=0;
+ if(sh.on){
+  const i0=G.parts.length,v0=G.vis.length,W=+sh.W,H=+sh.H,D=+sh.D,n=Math.max(1,Math.round(+sh.n||4));
+  const nc=sh.kupe?n:Math.ceil(n/2),cols=[];
+  for(let i=0;i<nc;i++)cols.push({w:0,zones:[Object.assign({f:'door'},sh.kupe?{}:{n:(i===nc-1&&n%2)?1:2},i%2?{sh:4}:{rod:true})]});
+  carcass({x:0,y:0,z:0,W,H,D:sh.kupe?D-100:D,base:'plinth',baseH:80,top:'full',back:p.m.back,cols,nofront:sh.kupe,inner:sh.kupe,nolabel:1});
+  if(sh.kupe){const ov=30,cD=D-100,dw=(W+(n-1)*ov)/n,dh=H-100,m0=Math.floor((n-(+sh.mir||0))/2);
+   for(let i=0;i<n;i++){const dx=i*(dw-ov),zz=cD+(i%2?14:50);
+    mk({n:'Kupe eshik to\'ldirmasi',m:'front',x:dx,y:90,z:zz,sx:dw,sy:dh,sz:tf,L:dh-70,W:dw-26,t:tf});G.hw.kupe++;
+    vis('Kupe profil',dx,90,zz-2,14,dh,tf+6,METAL,{metal:1,front:1});vis('Kupe profil',dx+dw-14,90,zz-2,14,dh,tf+6,METAL,{metal:1,front:1});
+    if(i>=m0&&i<m0+(+sh.mir||0)){vis('Oyna',dx+20,110,zz+tf,dw-40,dh-40,4,OYNA,{front:1,metal:1});G.hw.mir+=(dw-40)*(dh-40)/1e6}}}
+  else oynalar(i0,+sh.mir||0,df.qora);
+  burish(i0,v0,0,250);x=D+750;zmax=W+250;
+ }
+ const tw=tu.on?+tu.w:0,tn=tu.on?Math.round(+tu.n):0;
+ const tumba=tx=>carcass({x:tx,y:0,z:0,W:tw,H:500,D:400,base:'legs',baseH:100,top:'full',back:'hdf',cols:[{zones:[{f:'drawers',n:2}]}],nolabel:1});
+ if(tn>=1){tumba(x);x+=tw+20}
+ if(b.on){
+  const W=+b.W,L=+b.L,H=+b.H,z0=tf,bl=L-tf,rail=300,mw=W-2*t-20;
+  fr('Karavot bosh qismi','front',x,0,0,W,H,tf,[1,1,1,1]);
+  const np=W>=1600?4:3,pw=(W-80)/np;for(let i=0;i<np;i++)vis('Yumshoq panel',x+40+i*pw+6,520,tf,pw-12,H-580,40,0xd9d2c6);
+  if(b.led){vis('LED chiroq',x+30,H-30,tf,W-60,12,14,0xffe3a0);G.hw.led++}
+  for(const rx of [x,x+W-t])mk({n:'Karavot yon tsargasi',m:'front',x:rx,y:40,z:z0,sx:t,sy:rail,sz:bl-tf,L:bl-tf,W:rail,t:tf,e:[1,1,1,1]});
+  fr('Karavot oyoq tomoni','front',x,40,z0+bl-tf,W,rail,tf,[1,1,1,1]);
+  mk({n:'O\'rta tayanch',m:'body',x:x+W/2-t/2,y:0,z:z0,sx:t,sy:260,sz:bl-tf,L:bl-tf,W:260,t});
+  for(const k of [0,1])hz('Karavot taxtasi','body',x+t+k*(W/2-t),260,z0,W/2-t,bl-tf,t);
+  G.hw.conf+=16;
+  vis(s.mat?'Ortopedik matras':'Matras joyi (matras narxga kirmaydi)',x+t+10,276,z0+45,mw,210,bl-tf-60,s.mat?0xfafafa:0xe9e7e1);
+  if(s.mat)G.hw.mat++;
+  for(const k of [0,1])vis('Yostiq',x+t+50+k*(mw/2),486,z0+90,mw/2-80,110,420,0xffffff);
+  x+=W+20;zmax=Math.max(zmax,L);
+ }
+ if(tn>=2){tumba(x);x+=tw+20}
+ if(r.on){
+  x+=200;const W=+r.W,H=750,D=420,pw=Math.min(400,W/3),i0=G.parts.length;
+  const ped=(px,z)=>carcass({x:px,y:0,z:0,W:pw,H:H-t,D:D-tf-4,base:'plinth',baseH:60,top:'none',back:'hdf',cols:[{zones:[z]}],nolabel:1});
+  ped(x,{f:'drawers',n:3});ped(x+W-pw,{f:'door',sh:1});
+  hz('Tryumo usti','front',x,H-t,0,W,D,tf,[1,1,1,1]);
+  const d=Math.min(800,W*.62),cx=x+W/2-d/2;
+  if(r.led){vis('LED halqa',cx-30,H-20,6,d+60,d+60,16,0xffe3a0,{shape:'cylz'});G.hw.led++}
+  vis('Tryumo oynasi',cx,H+10,r.led?23:6,d,d,8,OYNA,{shape:'cylz',metal:1});G.hw.mir+=d*d/1e6;
+  if(r.puf){const q=Math.min(420,W-2*pw-40);if(q>150){vis('Pufik',x+W/2-q/2,330,D-60,q,110,360,0xd9d2c6);for(const a of [0,1])for(const c of [0,1])vis('Pufik oyog\'i',x+W/2-q/2+15+a*(q-60),0,D-45+c*300,30,330,30,0x2e2e2e,{shape:'cyl'})}G.hw.puf++}
+  x+=W;
+ }
+ x=Math.max(x,800);zmax=Math.max(zmax,1200);
+ vis('Devor',-20,0,-20,x+120,2600,20,0xeceae4,{room:1});if(sh.on)vis('Devor',-20,0,0,20,2600,zmax+300,0xe6e3dc,{room:1});
+ vis('Pol',-20,-10,-20,x+320,10,zmax+900,0xcbbfae,{room:1,tex:'floor'});
+ }
+ if(df.oltin)for(const v of G.vis)if(v.n==='Ruchka')v.c=OLTIN;
+}
+function genPenal(p){
+ const q=p.s.pn,W=+q.W,H=+q.H,D=+q.D,pW=+q.pW,pH=+q.pH,sW=+q.sW;
+ carcass({x:0,y:0,z:0,W,H,D,base:'legs',baseH:120,top:'full',back:p.m.back,cols:[{w:0,zones:[{f:'door',n:1,sh:1}]},{w:0,zones:[{f:'door',n:1,sh:1}]},{w:0,zones:[{f:'door',n:1,sh:1}]}],nolabel:1});
+ vis('Oyna',W/2-400,H+20,10,800,900,20,OYNA,{metal:1});G.hw.mir+=.72;
+ const px=W+60,i0=G.parts.length;
+ carcass({x:px,y:0,z:0,W:pW,H:pH,D,base:'legs',baseH:120,top:'full',back:p.m.back,cols:[{w:0,zones:[{f:'drawers',n:1,h:260},{f:'door',n:1,sh:3}]}],nolabel:1});
+ oynalar(i0,1,0);
+ carcass({x:px+pW+60,y:0,z:0,W:sW,H:560,D,base:'legs',baseH:120,top:'full',back:p.m.back,cols:[{w:0,zones:[{f:'door',n:1,sh:0}]}],nolabel:1});
+ const X=px+pW+60+sW;vis('Devor',-200,0,-20,X+400,2500,20,0xeceae4,{room:1});vis('Pol',-200,-10,-20,X+400,10,D+1100,0xcbbfae,{room:1,tex:'floor'});
+}
+function genUgolok(p){
+ const q=p.s.ug,W=+q.W,L=+q.L,D=+q.D,H=+q.H,c=col(p.m.front)[2],c2=0xf3efe7,v0=G.vis.length,bk=220,ar=180,sH=430;
+ vis('Divan asosi',0,60,0,W,200,D,c);vis('Burchak qismi asosi',0,60,D,D,200,Math.max(0,L-D),c);
+ vis('Suyanchiq',0,260,0,W,H-260,bk,c);vis('Yon suyanchiq',0,260,bk,bk,H-260,L-bk,c);
+ vis('Yondor',W-ar,260,bk,ar,330,D-bk,c);
+ const sw=W-bk-ar,n=Math.max(1,Math.round(sw/750));
+ for(let i=0;i<n;i++)vis('O\'rindiq',bk+i*sw/n+4,260,bk,sw/n-8,sH-260,D-bk,0xe4ddd0);
+ if(L>D)vis('Burchak o\'rindiq',bk,260,D+6,D-bk,sH-260,L-D-6,0xe4ddd0);
+ for(let i=0;i<n;i++)vis('Yostiq',bk+i*sw/n+sw/n/2-210,sH,bk+10,420,380,130,i%2?c:c2);
+ for(const[a,b]of[[40,40],[W-80,40],[W-80,D-80],[40,L-80]])vis('Oyoqcha',a,0,b,40,60,40,0x2e2e2e,{shape:'cyl'});
+ if(q.cs==='R')G.vis.slice(v0).forEach(v=>{v.x=W-v.x-v.sx});
+ vis('Pol',-300,-10,-20,W+600,10,Math.max(L,D)+900,0xcbbfae,{room:1,tex:'floor'});
+}
 function genStol(p){
  const q=p.p,t=G.t,W=+q.W,D=+q.D,H=+q.H,pw=+q.pw,ld=D-60;
  hz('Stol usti','body',0,H-t,0,W,D,t,[1,1,1,1]);
@@ -448,9 +558,9 @@ function genFree(p){
  vis('Pol',-500,-10,-400,mx+1000,10,mz+1400,0xcbbfae,{room:1,tex:'floor'});
 }
 function gen(p){
- G={parts:[],vis:[],sub:[],warn:[],hw:{hinge:0,slide:0,handle:0,leg:0,rod:0,kupe:0,pin:0,conf:0},t:+p.m.t||16,tf:+p.m.tf||16,mods:null,colW:null};
+ G={parts:[],vis:[],sub:[],warn:[],hw:{hinge:0,slide:0,handle:0,leg:0,rod:0,kupe:0,pin:0,conf:0,mir:0,led:0,mat:0,puf:0},t:+p.m.t||16,tf:+p.m.tf||16,mods:null,colW:null};
  try{
-  if(p.type==='oshxona')genKitchen(p);else if(p.type==='shkaf')genShkaf(p);else if(p.type==='stol')genStol(p);else if(p.type==='erkin')genFree(p);else genBox(p);
+  if(p.type==='toplam')genSet(p);else if(p.type==='oshxona')genKitchen(p);else if(p.type==='shkaf')genShkaf(p);else if(p.type==='stol')genStol(p);else if(p.type==='erkin')genFree(p);else genBox(p);
  }catch(e){console.error(e);G.warn.push('Modelni chizishda xato: o\'lchamlarni tekshiring.')}
  G.parts=G.parts.filter(q=>q.sx>0.5&&q.sy>0.5&&q.sz>0.5&&q.L>0.5&&q.W>0.5);
  G.warn=[...new Set(G.warn)];
@@ -504,8 +614,22 @@ function packOnce(items,SW,SH,kerf,trim,rot){
  for(const s of sheets)s.use=s.placed.reduce((a,q)=>a+q.w*q.h,0)/(SW*SH);
  return {sheets,bad};
 }
+const raw=(M,p)=>hisobla(M,p);
 function compute(){
- const M=G,gs=matGroups(M,P);
+ const R0=raw(G,P);R0.st=null;R0.xarajat=R0.total;
+ if(P.type==='toplam'){
+  const q=SETS[P.s.id],d=setDefaults(P.s.id);R0.st=q;
+  Object.assign(d.m,{body:P.m.body,front:P.m.front});
+  const same=JSON.stringify([d.s,d.m.t,d.m.tf,d.m.back])===JSON.stringify([P.s,+P.m.t,+P.m.tf,P.m.back]);
+  R0.same=same;
+  if(q.narx==null)R0.total=null;
+  else if(same)R0.total=q.narx;
+  else{const G0=G;gen(Object.assign({type:'toplam'},d));const b=raw(G,d).total;G=G0;R0.total=b>0?Math.round(q.narx*R0.xarajat/b/10000)*10000:q.narx}
+ }
+ return R0;
+}
+function hisobla(M,P){
+ const gs=matGroups(M,P);
  let thin=0,thick=0,area=0,cnt=0;
  for(const g of gs){g.area=0;for(const r of g.list){const e=(r.L*(r.e[0]+r.e[1])+r.W*(r.e[2]+r.e[3]))/1000*r.q;if(r.thick)thick+=e;else thin+=e;g.area+=r.L*r.W*r.q/1e6;cnt+=r.q}area+=g.area;
   const hd=g.kind==='hdf';g.pack=pack(g.items,hd?S.hdfL:S.sheetL,hd?S.hdfW:S.sheetW,+S.kerf,+S.trim,hd?true:!g.grain);g.SW=hd?S.hdfL:S.sheetL;g.SH=hd?S.hdfW:S.sheetW}
@@ -516,7 +640,7 @@ function compute(){
  if(thin)lines.push(['Kromka 0,4 mm (korpus, +10%)',r1(thin*1.1),'m',pr.eThin]);
  if(thick)lines.push(['Kromka 2 mm (fasad, +10%)',r1(thick*1.1),'m',pr.eThick]);
  const nSheets=gs.reduce((s,g)=>s+g.pack.sheets.length,0);
- const hwL=[['Petlya',h.hinge,'dona',pr.hinge],['Tortma yo\'naltiruvchisi',h.slide,'juft',pr.slide],['Ruchka',h.handle,'dona',pr.handle],['Oyoqcha',h.leg,'dona',pr.leg],['Shtanga',r1(h.rod),'m',pr.rod],['Kupe eshik profili',h.kupe,'eshik',pr.kupe],['Polka ushlagich',h.pin,'dona',pr.pin],['Konfirmat (taxminan)',h.conf,'dona',pr.conf]].filter(x=>x[1]>0);
+ const hwL=[['Petlya',h.hinge,'dona',pr.hinge],['Tortma yo\'naltiruvchisi',h.slide,'juft',pr.slide],['Ruchka',h.handle,'dona',pr.handle],['Oyoqcha',h.leg,'dona',pr.leg],['Shtanga',r1(h.rod),'m',pr.rod],['Kupe eshik profili',h.kupe,'eshik',pr.kupe],['Polka ushlagich',h.pin,'dona',pr.pin],['Konfirmat (taxminan)',h.conf,'dona',pr.conf],['Oyna',r1(h.mir),'m²',pr.mir],['LED chiroq',h.led,'dona',pr.led],['Ortopedik matras',h.mat,'dona',pr.mat],['Pufik',h.puf,'dona',pr.puf]].filter(x=>x[1]>0);
  const svc=[['Kesish xizmati',nSheets,'list',pr.cut],['Kromka yopishtirish',r1((thin+thick)*1.1),'m',pr.eWork]].filter(x=>x[1]>0);
  const sum=a=>a.reduce((s,x)=>s+x[1]*x[3],0);
  const mat=sum(lines),hw=sum(hwL),sv=sum(svc),lab=(mat+hw)*(+pr.labor||0)/100;
@@ -549,7 +673,7 @@ function init3D(){
  const d1=new THREE.DirectionalLight(0xffffff,.55);d1.position.set(2,4,3);sc.add(d1);
  const d2=new THREE.DirectionalLight(0xffffff,.22);d2.position.set(-3,2,1);sc.add(d2);
  Object.assign(R,{r,sc,cam,el,tgt:new THREE.Vector3(),lineMat:new THREE.LineBasicMaterial({color:0x1d2622,transparent:true,opacity:.28}),dimMat:new THREE.LineBasicMaterial({color:0x1f6b55})});
- const ro=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!R.sized&&R.bb){R.sized=1;fit('iso')}req()});ro.observe(el);
+ const ro=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!R.sized&&R.bb){R.sized=1;fit('iso')}else if(R.bb){const n=fitDist();if(R.fd)R.dist*=n/R.fd;R.fd=n}render()});ro.observe(el);
  controls(el);return true;
 }
 function req(){if(!R.r||R.raf)return;R.raf=requestAnimationFrame(()=>{R.raf=0;render()})}
@@ -607,9 +731,10 @@ function build3D(M){
  const key=P.id+P.type;if(R.fitKey!==key){R.fitKey=key;fit('iso')}
  req();
 }
+function fitDist(){const v=THREE.MathUtils.degToRad(R.cam.fov/2),h=Math.atan(Math.tan(v)*R.cam.aspect);return Math.max(R.bb.getSize(new THREE.Vector3()).length()/2/Math.sin(Math.min(v,h)),.6)}
 function fit(view){
- if(!R.bb)return;const c=R.bb.getCenter(new THREE.Vector3()),sz=R.bb.getSize(new THREE.Vector3());
- R.tgt.copy(c);const rad=sz.length()/2;R.dist=rad/Math.sin(THREE.MathUtils.degToRad(R.cam.fov/2))*(R.cam.aspect<1?1.25:1);R.dist=Math.max(R.dist,.6);
+ if(!R.bb)return;const c=R.bb.getCenter(new THREE.Vector3());
+ R.tgt.copy(c);R.dist=R.fd=fitDist();
  if(view==='front'){R.az=0;R.el=.02}else if(view==='side'){R.az=Math.PI/2;R.el=.05}else if(view==='top'){R.az=0;R.el=1.45}else{R.az=.6;R.el=.32}
  req();
 }
@@ -661,7 +786,19 @@ function paneLoy(){
  let h=card('Mebel turi',`<div class="types">${Object.entries(TYPES).map(([k,[n,ic]])=>`<button type="button" data-type="${k}" class="${P.type===k?'on':''}"><svg viewBox="0 0 40 40">${ic}</svg>${n}</button>`).join('')}</div><p class="muted" style="margin:8px 0 0">Turini almashtirsangiz, shu loyiha o'lchamlari standart holatga qaytadi.</p>`);
  h+=`<div id="warnBox">${warnHTML()}</div>`;
  const t=P.type;
- if(t==='oshxona'){
+ if(t==='toplam'){
+  const s=P.s,q=SETS[s.id];
+  h=card('Instagramdagi to\'plamlar',`<div class="sets">${Object.entries(SETS).map(([k,v])=>`<button type="button" data-pick="${k}" class="${s.id===k?'on':''}"><b>${v.nom}</b><span>${v.narx?fmt(v.narx)+' so\'m':'Narxini so\'rang'}</span></button>`).join('')}</div>`,'@qoqon_mebellari')+h;
+  if(!q.aniq)h+=`<p class="muted" style="margin:0 4px 12px">Bu to'plam o'lchamlari taxminiy: postda yozilmagan. Aniq o'lchamni Direktda so'rang.</p>`;
+  if(s.kind==='penal')h+=card('O\'lchamlar',grid([NUM('s.pn.W','Komod eni'),NUM('s.pn.H','Komod balandligi'),NUM('s.pn.D','Chuqurligi'),NUM('s.pn.pW','Penal eni'),NUM('s.pn.pH','Penal balandligi'),NUM('s.pn.sW','Sandiq eni')]));
+  else if(s.kind==='ugolok')h+=card('O\'lchamlar',grid([SEG('s.ug.cs','Burchak tomoni',[['L','Chapda'],['R','O\'ngda']],{w2:1}),NUM('s.ug.W','Uzun tomoni'),NUM('s.ug.L','Burchak tomoni uzunligi'),NUM('s.ug.D','O\'rindiq chuqurligi'),NUM('s.ug.H','Balandligi')]));
+  else{
+   h+=card('Karavot',grid([CHK('s.bed.on','Karavot bor'),CHK('s.mat','Ortopedik matras'),NUM('s.bed.W','Eni'),NUM('s.bed.L','Uzunligi'),NUM('s.bed.H','Bosh qismi balandligi'),CHK('s.bed.led','Bosh qismida LED')]));
+   h+=card('Tumbochkalar',grid([CHK('s.tum.on','Tumbochka bor'),SEG('s.tum.n','Soni',[[1,'1 ta'],[2,'2 ta']]),NUM('s.tum.w','Eni')]));
+   h+=card('Shkaf',grid([CHK('s.shk.on','Shkaf bor'),CHK('s.shk.kupe','Kupe (surma eshik)'),NUM('s.shk.W','Eni'),NUM('s.shk.H','Balandligi'),NUM('s.shk.D','Chuqurligi'),NUM('s.shk.n','Eshiklar soni','dona'),NUM('s.shk.mir','Oynali eshiklar','dona')]));
+   h+=card('Tryumo',grid([CHK('s.tr.on','Tryumo bor'),CHK('s.tr.led','LED oyna'),CHK('s.tr.puf','Pufik'),NUM('s.tr.W','Eni')]));
+  }
+ }else if(t==='oshxona'){
   const isL=P.k.shape==='L';
   h+=card('Shakli va o\'lchamlar',grid([SEG('k.shape','Oshxona shakli',[['I','To\'g\'ri'],['L','L shakl (burchakli)']],{w2:1}),
    ...(isL?[SEG('k.cs','Burchak qaysi tomonda',[['L','Chapda'],['R','O\'ngda']],{w2:1})]:[]),
@@ -748,20 +885,29 @@ function paneRas(C){
  h+=`<p class="muted">Raqamlar Detallar ro'yxatidagi № ga mos. Kesish chiziqlari gilyotina usulida (formatlash stanogiga mos) joylashtirilgan.</p>`;
  return h;
 }
+const tarkib=()=>{const s=P.s,o=[];if(s.kind==='penal')return ['Komod va oyna','Oynali penal','Sandiq'];if(s.kind==='ugolok')return ['Burchak divan '+s.ug.W/10+'×'+s.ug.L/10+' sm'];
+ if(s.bed.on)o.push('Karavot '+s.bed.L/10+'×'+s.bed.W/10+' sm');if(s.mat)o.push('Ortopedik matras');if(s.tum.on)o.push(s.tum.n+' ta tumbochka');
+ if(s.shk.on)o.push((s.shk.kupe?'Kupe shkaf ':'Shkaf ')+s.shk.W/10+'×'+s.shk.H/10+' sm, '+s.shk.n+' eshikli'+(s.shk.mir>0?', oynali':''));
+ if(s.tr.on)o.push('Tryumo'+(s.tr.led?', LED oyna':'')+(s.tr.puf?', pufik bilan':''));return o};
+const USTA=/[?#&]usta\b/.test(location.href);
+const narxT=C=>C.total==null?'Narxini so\'rang':fmt(C.total)+' '+S.cur;
+function setNarx(C){const q=C.st;
+ return card(esc(q.nom),`<div class="big">${narxT(C)}</div><p class="muted" style="margin:4px 0 10px">${q.narx==null?'Bu to\'plam narxi Instagram postida yozilmagan.':C.same?'Instagramdagi narx ('+q.sana+' dagi post).':'O\'zgartirilgan variant uchun taxminiy narx. Instagramdagi asl to\'plam: '+fmt(q.narx)+' '+S.cur+'.'}</p><ul class="tark">${tarkib().map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><div class="row"><a class="sm pr lnk" href="https://ig.me/m/qoqon_mebellari" target="_blank" rel="noopener">Direktga yozish</a><a class="sm lnk" href="tel:+998943961409">94 396 14 09</a><button class="sm" id="copyQuote">Hisobni nusxalash</button></div>`)}
 function paneHis(C){
+ if(C.st&&!USTA)return setNarx(C);
  const cur=S.cur;const tr=x=>`<tr><td>${esc(x[0])}</td><td class="n">${x[1]} ${x[2]}</td><td class="n">${fmt(x[3])}</td><td class="n">${fmt(x[1]*x[3])}</td></tr>`;
  const tb=(rows,ttl,sum)=>rows.length?card(ttl,`<table class="stack"><thead><tr><th>Nomi</th><th class="n">Miqdor</th><th class="n">Narxi</th><th class="n">Summa</th></tr></thead><tbody>${rows.map(tr).join('')}<tr class="tot"><td>Jami</td><td></td><td></td><td class="n">${fmt(sum)}</td></tr></tbody></table>`):'';
- return card('Taxminiy narx',`<div class="big">${fmt(C.total)} ${cur}</div><p class="muted" style="margin:4px 0 0">Narxlar namunaviy: o'zingiznikini Sozlamalar bo'limida kiriting.</p>`)+
+ return (C.st?setNarx(C):'')+card(C.st?'Homashyo hisobi (usta uchun)':'Taxminiy narx',`<div class="big">${fmt(C.xarajat)} ${cur}</div><p class="muted" style="margin:4px 0 0">Homashyo narxlari bozor bo'yicha taxminiy (2026-yil dekabr). Aniq narxni sotuvchidan so'rang.</p>`)+
   tb(C.lines,'Material',C.mat)+tb(C.hwL,'Furnitura',C.hw)+tb(C.svc,'Xizmatlar',C.sv)+
   card('Usta ishi',`<table><tbody><tr><td>Material va furnituradan ${S.pr.labor}%</td><td class="n">${fmt(C.lab)}</td></tr></tbody></table>`)+
-  `<div class="row"><button class="sm pr" id="copyQuote">Mijoz uchun hisobni nusxalash</button></div>`;
+  `${C.st?'':'<div class="row"><button class="sm pr" id="copyQuote">Mijoz uchun hisobni nusxalash</button></div>'}`;
 }
 function paneSoz(){
  const pr=(k,l,u)=>NUM('pr.'+k,l,u);
  const f=(arr)=>`<div class="grid">${arr.map(x=>{const v=x.k.startsWith('pr.')?S.pr[x.k.slice(3)]:S[x.k];return `<label class="fld"><span>${x.l}</span><div class="num"><input type="number" inputmode="decimal" data-s="${x.k}" value="${v}"><em>${x.u}</em></div></label>`}).join('')}</div>`;
  return card('Listlar va kesish',f([NUM('sheetL','LDSP list uzunligi'),NUM('sheetW','LDSP list eni'),NUM('hdfL','DVP list uzunligi'),NUM('hdfW','DVP list eni'),NUM('kerf','Arra qalinligi'),NUM('trim','Chetdan kesish')])+
   `<label class="fld chk" style="margin-top:8px"><input type="checkbox" data-s="grain" ${S.grain?'checked':''}><span>Yog'och teksturali ranglarda detallarni aylantirmaslik</span></label>`)+
-  card('Narxlar ('+esc(S.cur)+')',f([pr('ldsp','LDSP korpus, list'),pr('front','LDSP fasad, list'),pr('hdf','DVP, list'),pr('top','Stoleshnitsa, metr'),pr('eThin','Kromka 0,4 mm, metr'),pr('eThick','Kromka 2 mm, metr'),pr('cut','Kesish, list'),pr('eWork','Kromka yopishtirish, metr'),pr('hinge','Petlya'),pr('slide','Yo\'naltiruvchi, juft'),pr('handle','Ruchka'),pr('leg','Oyoqcha'),pr('rod','Shtanga, metr'),pr('kupe','Kupe profili, eshik'),pr('pin','Polka ushlagich'),pr('conf','Konfirmat'),pr('labor','Usta ishi','%')]))+
+  card('Narxlar ('+esc(S.cur)+')',f([pr('ldsp','LDSP korpus, list'),pr('front','LDSP fasad, list'),pr('hdf','DVP, list'),pr('top','Stoleshnitsa, metr'),pr('eThin','Kromka 0,4 mm, metr'),pr('eThick','Kromka 2 mm, metr'),pr('cut','Kesish, list'),pr('eWork','Kromka yopishtirish, metr'),pr('hinge','Petlya'),pr('slide','Yo\'naltiruvchi, juft'),pr('handle','Ruchka'),pr('leg','Oyoqcha'),pr('rod','Shtanga, metr'),pr('kupe','Kupe profili, eshik'),pr('pin','Polka ushlagich'),pr('conf','Konfirmat'),pr('mir','Oyna, m²'),pr('led','LED chiroq'),pr('mat','Ortopedik matras'),pr('puf','Pufik'),pr('labor','Usta ishi','%')]))+
   `<div class="row"><button class="sm dl" id="resetSet">Standart sozlamalarga qaytarish</button></div><p class="muted">Loyihalar va sozlamalar shu qurilmadagi brauzerda saqlanadi.</p>`;
 }
 let C=null;
@@ -774,7 +920,7 @@ function renderPane(){
  else pn.innerHTML=paneSoz();
  sd.scrollTop=y;window.scrollTo(0,wy);
 }
-function renderSum(){$('#sum').innerHTML=`<span>Detal <b>${C.cnt}</b></span><span>List <b>${C.nSheets}</b></span><span><b>${fmt(C.total)}</b> ${esc(S.cur)}</span>`}
+function renderSum(){$('#sum').innerHTML=`<span>Detal <b>${C.cnt}</b></span><span>List <b>${C.nSheets}</b></span><span><b>${narxT(C)}</b></span>`}
 let tm=0;
 function update(rePane){
  const M=gen(P);C=compute();build3D(M);renderSum();
@@ -790,15 +936,16 @@ const pane=$('#pane');
 const val=el=>el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;
 pane.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.k){if(el.tagName==='SELECT'||el.type==='checkbox')return;set(P,el.dataset.k,val(el));later(false)}
- if(el.dataset.s){const k=el.dataset.s;if(el.type==='checkbox')S.grain=el.checked;else if(k.startsWith('pr.'))S.pr[k.slice(3)]=+el.value||0;else S[k]=+el.value||0;LS.set('mebeluz.v1.set',S);later(false)}
+ if(el.dataset.s){const k=el.dataset.s;if(el.type==='checkbox')S.grain=el.checked;else if(k.startsWith('pr.'))S.pr[k.slice(3)]=+el.value||0;else S[k]=+el.value||0;LS.set('mebeluz.v2.set',S);later(false)}
 });
 pane.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.k&&(el.tagName==='SELECT'||el.type==='checkbox')){set(P,el.dataset.k,val(el));update(true)}
  else if(el.dataset.k&&tab==='loy'){update(false)}
- if(el.dataset.s&&el.type==='checkbox'){S.grain=el.checked;LS.set('mebeluz.v1.set',S);update(false)}
+ if(el.dataset.s&&el.type==='checkbox'){S.grain=el.checked;LS.set('mebeluz.v2.set',S);update(false)}
 });
 pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.type){if(d.type===P.type)return;const m=P.m;delete P.k;delete P.p;delete P.cols;delete P.free;Object.assign(P,defaults(d.type));P.m=Object.assign(P.m,m);P.type=d.type;if(P.name.match(/\d+\.\d+$/))P.name=TYPES[d.type][0]+' '+today();$('#pname').value=P.name;update(true);return}
+ if(d.pick){Object.assign(P,setDefaults(d.pick));P.name=SETS[d.pick].nom+' '+today();$('#pname').value=P.name;R.fitKey='';update(true);return}
+ if(d.type){if(d.type===P.type)return;const m=P.m;delete P.k;delete P.p;delete P.cols;delete P.free;delete P.s;Object.assign(P,defaults(d.type));if(d.type!=='toplam')P.m=Object.assign(P.m,m);P.type=d.type;if(P.name.match(/\d+\.\d+$/))P.name=TYPES[d.type][0]+' '+today();$('#pname').value=P.name;update(true);return}
  if(d.set!==undefined){const v=/^\d+$/.test(d.v)?+d.v:d.v;set(P,d.set,v);update(true);return}
  if(d.inc){set(P,d.inc,(+get(P,d.inc)||0)+ +d.d);update(true);return}
  if(d.cols){const n=+d.cols;if(n>0)P.cols.push(JSON.parse(JSON.stringify(P.cols[P.cols.length-1])));else if(P.cols.length>1)P.cols.pop();P.cols.forEach(c=>c.w=c.w&&P.cols.length>1?c.w:0);update(true);return}
@@ -809,8 +956,9 @@ pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(d.fdup){P.free.splice(+d.fdup+1,0,Object.assign({},P.free[+d.fdup]));update(true);return}
  if(d.fdel){P.free.splice(+d.fdel,1);update(true);return}
  if(b.id==='copyCsv'){const rows=[['№','Material','Nomi','L','W','Qalinlik','Soni','Kromka']];C.gs.forEach(g=>g.list.forEach(r=>rows.push([r.no,g.nm,r.n,r.L,r.W,r.t,r.q,edgeTxt(r.e)])));copy(rows.map(r=>r.join('\t')).join('\n'));return}
+ if(b.id==='copyQuote'&&C.st){copy([P.name,'',...tarkib().map(x=>'• '+x),'','Narxi: '+narxT(C)+(C.total!=null&&!C.same?' (taxminiy)':'')].join('\n'));return}
  if(b.id==='copyQuote'){const L=[P.name,''];[...C.lines,...C.hwL,...C.svc].forEach(x=>L.push(`${x[0]}: ${x[1]} ${x[2]} × ${fmt(x[3])} = ${fmt(x[1]*x[3])}`));L.push(`Usta ishi: ${fmt(C.lab)}`,'',`Jami: ${fmt(C.total)} ${S.cur}`);copy(L.join('\n'));return}
- if(b.id==='resetSet'){Object.assign(S,JSON.parse(JSON.stringify(DEF_SET)));LS.set('mebeluz.v1.set',S);update(true);toast('Sozlamalar tiklandi');return}
+ if(b.id==='resetSet'){Object.assign(S,JSON.parse(JSON.stringify(DEF_SET)));LS.set('mebeluz.v2.set',S);update(true);toast('Sozlamalar tiklandi');return}
 });
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Nusxa olindi')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Nusxa olindi')}catch(e){toast('Nusxa olinmadi')}a.remove()})}
 document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-cam]').forEach(x=>x.classList.toggle('on',x===b));fit(b.dataset.cam)}));
