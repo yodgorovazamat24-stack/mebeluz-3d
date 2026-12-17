@@ -11,6 +11,12 @@
 - To'plam o'zgartirilsa, narx homashyo hisobiga nisbatan mutanosib o'zgaradi va "taxminiy" deb yoziladi. Rang narxga ta'sir qilmaydi.
 - Mobil ko'rinishda "Ustidan" tugmasi va kattalashtirilgan 3D tuzatildi.
 
+## Mijoz ko'rinishi (2026-12-17, foydalanuvchi so'rovi)
+- Mijozga NARX KO'RSATILMAYDI. Bo'limlar: Mebel, Xonam, Narxini so'rash. O'lchamlar sm da.
+- "Rasm": 3D rasm + o'lchamlar + aloqa (narxsiz) JPG. Mijoz uni Direktga yuborib narx so'raydi.
+- "Xonam": xona eni/uzunligi/balandligi (localStorage mebeluz.xona), sig'ish tekshiruvi: xonaChiz, sigim, joylashuv, toplamSig.
+- Narx, detallar, raskroy, hisob, sozlamalar faqat ?usta bilan ochiladi.
+
 ## Narxni yangilash
 - To'plam narxi: index.html ichida SETS, narx: qiymati (sana: ni ham yangilang).
 - Homashyo: DEF_SET ichida pr. O'zgartirilsa, localStorage kaliti mebeluz.v2.set ni v3 qiling.
