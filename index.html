@@ -945,9 +945,37 @@ function sigHTML(){
  const b=sinov(Object.assign({},P,{room:burilgan(RM)}));
  return '<div class="natija yoq"><b>Sig\'maydi</b>Yetmayapti: '+q.no.join(', ')+'. '+(b.ok?'Mebelni boshqa devorga qo\'ysangiz, sig\'adi.</div><button class="sm pr" id="burBtn">Boshqa devorga qo\'yish</button>':'Kichikroq o\'lcham tanlang yoki bizdan so\'rang, xonangizga moslab yasaymiz.</div>');
 }
-function xonaHTML(){return card('Natija',sigHTML())+(RM.on?card('Xonangizga sig\'adimi?','<div class="sets">'+Object.entries(SETS).map(([k,v])=>'<button type="button" data-pick="'+k+'" class="'+(P.type==='toplam'&&P.s.id===k?'on':'')+'"><b>'+v.nom+'</b>'+sigBelgi(k)+'</button>').join('')+'</div>','tayyor to\'plamlar'):'')}
+function xonaHTML(){return card('Natija',sigHTML())+kattaHTML()+(RM.on?card('Xonangizga sig\'adimi?','<div class="sets">'+Object.entries(SETS).map(([k,v])=>'<button type="button" data-pick="'+k+'" class="'+(P.type==='toplam'&&P.s.id===k?'on':'')+'"><b>'+v.nom+'</b>'+sigBelgi(k)+'</button>').join('')+'</div>','tayyor to\'plamlar'):'')}
+/* Xonam bo'limidagi mebel o'lchamlari: [kalit, nomi, eng kattasi hisoblansinmi] */
+function olchovlar(){
+ const s=P.s,t=P.type;
+ if(t==='toplam'){
+  if(s.kind==='penal')return [['s.pn.W','Komod eni',1],['s.pn.H','Komod balandligi'],['s.pn.pW','Penal eni'],['s.pn.pH','Penal balandligi',1],['s.pn.sW','Sandiq eni'],['s.pn.D','Chuqurligi']];
+  if(s.kind==='ugolok')return [['s.ug.W','Uzun tomoni',1],['s.ug.L','Burchak tomoni',1],['s.ug.D','O\'rindiq chuqurligi'],['s.ug.H','Balandligi']];
+  const o=[];
+  if(s.bed.on)o.push(['s.bed.W','Karavot eni'],['s.bed.L','Karavot uzunligi']);
+  if(s.shk.on)o.push(['s.shk.W','Shkaf eni',1],['s.shk.H','Shkaf balandligi',1],['s.shk.D','Shkaf chuqurligi']);
+  if(s.tum.on)o.push(['s.tum.w','Tumbochka eni']);
+  if(s.tr.on)o.push(['s.tr.W','Tryumo eni',1]);
+  return o;
+ }
+ if(t==='oshxona')return P.k.shape==='L'?[['k.L','Asosiy devordagi uzunligi',1],['k.L2','Yon devordagi uzunligi',1]]:[['k.L','Oshxona uzunligi',1]];
+ if(t==='erkin')return [];
+ return [['p.W','Eni',1],['p.H','Balandligi',['shkaf','javon','korpus'].includes(t)],['p.D','Chuqurligi']];
+}
+function engKatta(k){
+ const p=clone(Object.assign({},P,{room:RM})),ok=v=>{set(p,k,v);return sinov(p).ok};
+ let a=300,b=Math.max(+RM.W,+RM.L,+RM.H);if(!ok(a))return 0;if(ok(b))return b;
+ while(b-a>10){const m=Math.round((a+b)/20)*10;if(m<=a||m>=b)break;if(ok(m))a=m;else b=m}
+ return Math.floor(a/10)*10;
+}
+function kattaHTML(){
+ if(!RM.on)return '';const r=olchovlar().filter(x=>x[2]).map(([k,l])=>[k,l,engKatta(k)]);if(!r.length)return '';
+ return card('Eng kattasi qancha sig\'adi?',r.map(([k,l,v])=>'<div class="mod" style="margin-bottom:6px"><span>'+l+'</span>'+(v?'<b>'+OL(v)+'</b><button type="button" class="sm" data-max="'+k+'" data-d="'+v+'">Qo\'yish</button>':'<em class="muted">avval boshqasini kichraytiring</em>')+'</div>').join('')+'<p class="muted" style="margin:6px 0 0">Har biri qolgan o\'lchamlar o\'zgarmasa hisoblangan.</p>');
+}
 function paneXon(){
- return card('Xonangiz o\'lchami',grid([CHK('room.on','Xonamni 3D\'da ko\'rsatish'),NUM('room.W','Eni (mebel turadigan devor)'),NUM('room.L','Uzunligi'),NUM('room.H','Shift balandligi')])+'<p class="muted" style="margin:10px 0 0">Eshik, deraza va batareya joyi hisobga olinmagan. Buyurtmadan oldin aniq o\'lchov olinadi.</p>')+'<div id="xonBox">'+xonaHTML()+'</div>';
+ return card('Xonangiz o\'lchami',grid([CHK('room.on','Xonamni 3D\'da ko\'rsatish'),NUM('room.W','Eni (mebel turadigan devor)'),NUM('room.L','Uzunligi'),NUM('room.H','Shift balandligi')])+'<p class="muted" style="margin:10px 0 0">Eshik, deraza va batareya joyi hisobga olinmagan. Buyurtmadan oldin aniq o\'lchov olinadi.</p>')+
+  card('Mebel o\'lchamlari',(olchovlar().length?grid(olchovlar().map(([k,l])=>NUM(k,l))):'')+'<div class="row" style="margin-top:10px"><button type="button" class="sm" data-goloy>Boshqa mebel tanlash</button></div>',esc(nomi()))+'<div id="xonBox">'+xonaHTML()+'</div>';
 }
 const royxat=()=>{const o=P.type==='toplam'?tarkib():[TYPES[P.type][0]+': eni '+OL(G.bx.x1-G.bx.x0)+', balandligi '+OL(G.bx.y1)+', chuqurligi '+OL(G.bx.z1-G.bx.z0)];
  if(!(P.type==='toplam'&&P.s.kind==='ugolok'))o.push('Rangi: korpus '+col(P.m.body)[1]+', fasad '+col(P.m.front)[1]);else o.push('Rangi: '+col(P.m.front)[1]);
@@ -1057,6 +1085,8 @@ pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(d.fdup){P.free.splice(+d.fdup+1,0,Object.assign({},P.free[+d.fdup]));update(true);return}
  if(d.fdel){P.free.splice(+d.fdel,1);update(true);return}
  if(d.shot!==undefined){rasmDlg();return}
+ if(d.goloy!==undefined){document.querySelector('[data-tab=loy]').click();return}
+ if(d.max){set(P,d.max,+d.d);if(d.max==='s.shk.W')P.s.shk.n=Math.max(P.s.shk.n,Math.ceil(d.d/(P.s.shk.kupe?1000:500)));update(true);return}
  if(b.id==='copyAsk'){copy(savol());return}
  if(b.id==='burBtn'){const w=RM.W;RM.W=RM.L;RM.L=w;update(true);return}
  if(b.id==='copyCsv'){const rows=[['№','Material','Nomi','L','W','Qalinlik','Soni','Kromka']];C.gs.forEach(g=>g.list.forEach(r=>rows.push([r.no,g.nm,r.n,r.L,r.W,r.t,r.q,edgeTxt(r.e)])));copy(rows.map(r=>r.join('\t')).join('\n'));return}

@@ -17,6 +17,8 @@
 - "Xonam": xona eni/uzunligi/balandligi (localStorage mebeluz.xona), sig'ish tekshiruvi: xonaChiz, sigim, joylashuv, toplamSig.
 - Narx, detallar, raskroy, hisob, sozlamalar faqat ?usta bilan ochiladi.
 
+- Xonam bo'limida mebel o'lchamlari ham yoziladi (olchovlar) va eng katta sig'adigan o'lcham hisoblanadi (engKatta).
+
 ## Narxni yangilash
 - To'plam narxi: index.html ichida SETS, narx: qiymati (sana: ni ham yangilang).
 - Homashyo: DEF_SET ichida pr. O'zgartirilsa, localStorage kaliti mebeluz.v2.set ni v3 qiling.
